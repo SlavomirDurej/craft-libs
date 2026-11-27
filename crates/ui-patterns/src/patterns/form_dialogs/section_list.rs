@@ -2,7 +2,7 @@
 //! body and the properties dialog's list of tabs.
 
 use crate::contract::{
-    ActivateOn, Bind, CollectionEvent, Props as _, Scroll, SelectMode, Show as _, ShowCollection as _, ShowContainer as _, Sizing,
+    ActivateOn, Bind, CollectionEvent, Pad, Props as _, Scroll, SelectMode, Show as _, ShowCollection as _, ShowContainer as _, Sizing,
 };
 use crate::display::Divider;
 use crate::layout_components::{Row, Stack};
@@ -98,7 +98,9 @@ impl<'a, K: Clone + Eq + Hash + Send + Sync + 'static> SectionList<'a, K> {
                 None => list(ui),
             }
             Divider::vertical().show(ui);
-            let mut shown_body = Stack::new().fill().scroll(Scroll::vertical());
+            // LayerShop: the shown section keeps a regular pad from the divider and the window's edge, so its text,
+            // fields and buttons don't sit against them.
+            let mut shown_body = Stack::new().fill().pad(Pad::Regular).scroll(Scroll::vertical());
             if let Some(label) = &body_label {
                 shown_body = shown_body.label(label.clone());
             }
