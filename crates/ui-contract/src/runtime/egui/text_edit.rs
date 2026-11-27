@@ -209,10 +209,15 @@ pub(crate) fn show(ui: &mut Ui, env: &crate::runtime::env::Env, edit: Edit<'_>) 
                     // A laid-out galley sits at the rect's corner, as a painted run does.
                     .align(match (centred, rtl) {
                         _ if galley.is_some() => egui::Align2::LEFT_TOP,
+                        // LayerShop: a multi-line text starts at the top of its part, as a text area's does; centred, a
+                        // short text floats in the middle of a field held taller than it.
+                        (true, _) if multiline => egui::Align2::CENTER_TOP,
                         (true, _) => egui::Align2::CENTER_CENTER,
-                        (false, rtl) => match (end_aligned, rtl) {
-                            (true, false) | (false, true) => egui::Align2::RIGHT_CENTER,
-                            (true, true) | (false, false) => egui::Align2::LEFT_CENTER,
+                        (false, rtl) => match (end_aligned, rtl, multiline) {
+                            (true, false, true) | (false, true, true) => egui::Align2::RIGHT_TOP,
+                            (true, true, true) | (false, false, true) => egui::Align2::LEFT_TOP,
+                            (true, false, false) | (false, true, false) => egui::Align2::RIGHT_CENTER,
+                            (true, true, false) | (false, false, false) => egui::Align2::LEFT_CENTER,
                         },
                     });
                 if let Some(hint) = hint_text.clone() {
