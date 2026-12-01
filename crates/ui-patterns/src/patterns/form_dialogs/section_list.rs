@@ -121,7 +121,9 @@ impl<'a, K: Clone + Eq + Hash + Send + Sync + 'static> SectionList<'a, K> {
                 }
                 Divider::vertical().show(ui);
             }
-            let mut shown_body = Stack::new().fill().scroll(Scroll::vertical());
+            // LayerShop: the shown section keeps a regular pad from the divider and the window's edge, so its text,
+            // fields and buttons don't sit against them.
+            let mut shown_body = Stack::new().fill().pad(Pad::Regular).scroll(Scroll::vertical());
             if let Some(label) = &body_label {
                 shown_body = shown_body.label(label.clone());
             }
