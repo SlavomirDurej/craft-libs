@@ -125,7 +125,7 @@ impl<'a, K: Clone + Eq + Hash + Send + Sync + 'static> SectionList<'a, K> {
                 }
                 Divider::vertical().show(ui);
             }
-            let mut shown_body = Stack::new().fill().scroll(Scroll::vertical());
+            let mut shown_body = Stack::new().fill().pad(Pad::Regular).scroll(Scroll::vertical());
             if let Some(label) = &body_label {
                 shown_body = shown_body.label(label.clone());
             }
