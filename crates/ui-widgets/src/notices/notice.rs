@@ -780,11 +780,13 @@ impl Component for Notice<'_> {
             ),
         };
         let lead = if key.layout == NoticeLayout::Centred { cx.tokens.space.gap.section } else { 0.0 };
-        let bar_ink = if key.layout == NoticeLayout::Bar { Some(message.color.clone()) } else { None };
-        let brand = TextLook::new(TypeRole::Display, bar_ink.clone().unwrap_or_else(|| stateful(normal)));
-        let byline = TextLook::new(TypeRole::Label, bar_ink.clone().unwrap_or_else(|| stateful(faint)));
-        let line = TextLook::new(message.role, bar_ink.clone().unwrap_or_else(|| stateful(muted)));
-        let more = TextLook::new(message.role, bar_ink.unwrap_or_else(|| stateful(faint)));
+        // A bar and a toast draw on their own fill (a status tint, the inverse surface), where the surface's muted and
+        // faint text can vanish (light grey on a light toast in a dark theme): their lines take the message's ink.
+        let own_ink = if matches!(key.layout, NoticeLayout::Bar | NoticeLayout::Toast) { Some(message.color.clone()) } else { None };
+        let brand = TextLook::new(TypeRole::Display, own_ink.clone().unwrap_or_else(|| stateful(normal)));
+        let byline = TextLook::new(TypeRole::Label, own_ink.clone().unwrap_or_else(|| stateful(faint)));
+        let line = TextLook::new(message.role, own_ink.clone().unwrap_or_else(|| stateful(muted)));
+        let more = TextLook::new(message.role, own_ink.unwrap_or_else(|| stateful(faint)));
         NoticeStyle {
             surface,
             metrics: Metrics::new().padding(padding).gap(if window { cx.tokens.space.gap.stack } else { control.gap }),
